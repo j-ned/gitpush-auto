@@ -138,7 +138,7 @@ msg_en() {
     opt_merge_commit) echo 'Yes — merge commit (keeps every commit)' ;;
     opt_merge_squash) echo 'Yes — squash into a single commit' ;;
     opt_merge_skip) echo 'No, keep the branch as it is' ;;
-    merge_pr_hint) echo 'Tip: merging locally will mark the pull request as merged.' ;;
+    merge_pr_hint) echo 'Tip: a merge commit marks the pull request as merged on GitHub; a squash leaves it open.' ;;
     kept_unmerged) echo '{1} is pushed and left unmerged.' ;;
     dirty_cannot_merge) echo 'Uncommitted changes are left: skipping the merge to keep them safe.' ;;
     q_squash_message) echo 'Message for the squashed commit' ;;
@@ -256,7 +256,7 @@ msg_fr() {
     opt_merge_commit) echo 'Oui — commit de merge (garde tous les commits)' ;;
     opt_merge_squash) echo 'Oui — squash en un seul commit' ;;
     opt_merge_skip) echo 'Non, garder la branche telle quelle' ;;
-    merge_pr_hint) echo 'Astuce : fusionner en local marquera la pull request comme fusionnée.' ;;
+    merge_pr_hint) echo 'Astuce : un commit de merge marque la pull request comme fusionnée sur GitHub ; un squash la laisse ouverte.' ;;
     kept_unmerged) echo '{1} est poussée, sans fusion.' ;;
     dirty_cannot_merge) echo 'Il reste des modifications non commitées : merge ignoré pour ne rien perdre.' ;;
     q_squash_message) echo 'Message du commit squashé' ;;
