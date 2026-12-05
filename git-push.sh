@@ -8,7 +8,7 @@
 
 set -euo pipefail
 
-VERSION="3.0.0"
+VERSION="3.0.1"
 BRANCH_TYPES="feature fix hotfix refactor perf docs test chore release"
 
 # ---------- settings (flags > environment > defaults) ----------
@@ -932,6 +932,7 @@ main() {
 }
 
 # Sourcing (for tests) defines the functions without running the workflow.
-if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
+# BASH_SOURCE is empty when the script is piped in (curl … | bash): run then.
+if [[ ${BASH_SOURCE[0]:-$0} == "$0" ]]; then
   main "$@"
 fi

@@ -92,6 +92,15 @@ test_help_in_french() {
   assert_contains "Utilisation"
 }
 
+# Regression: v3.0.0 crashed with "BASH_SOURCE[0]: unbound variable" when
+# run as `curl … | bash -s -- <args>` (no source file, so BASH_SOURCE is empty).
+test_runs_when_piped_into_bash() {
+  OUT=$(with_timeout "$BASH_BIN" -s -- --version <"$GITPUSH" 2>&1)
+  STATUS=$?
+  assert_eq "$STATUS" 0 "exit code"
+  assert_contains "gitpush 3."
+}
+
 test_unknown_option_exits_2() {
   gitpush "" --bogus
   assert_eq "$STATUS" 2 "exit code"
