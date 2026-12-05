@@ -38,6 +38,7 @@ fail() {
 }
 assert_eq() { [[ $1 == "$2" ]] || fail "${3:-value}: expected [$2], got [$1]"; }
 assert_contains() { [[ $OUT == *"$1"* ]] || fail "output does not contain [$1]"; }
+assert_not_contains() { [[ $OUT != *"$1"* ]] || fail "output should not contain [$1]"; }
 assert_cmd() { "$@" >/dev/null 2>&1 || fail "expected success: $*"; }
 assert_not_cmd() { if "$@" >/dev/null 2>&1; then fail "expected failure: $*"; fi; }
 
@@ -65,6 +66,26 @@ new_repo() {
   git add README.md
   git commit -qm "chore: init"
   git push -q -u origin main
+}
+
+# Makes the current clone look like a GitHub checkout with an open PR, offline:
+# the remote moves under a "github.com" directory (gitpush only checks the URL)
+# and a fake `gh` answers `gh pr view` with a PR URL. Call right after new_repo.
+use_fake_github() {
+  local dir bin
+  dir=$(dirname "$PWD")
+  mkdir -p "$dir/github.com" "$dir/bin"
+  mv "$dir/remote.git" "$dir/github.com/remote.git"
+  git remote set-url origin "$dir/github.com/remote.git"
+  bin="$dir/bin"
+  cat >"$bin/gh" <<'EOF'
+#!/usr/bin/env bash
+if [[ $1 == pr && $2 == view ]]; then echo "https://github.com/demo/webapp/pull/1"; exit 0; fi
+echo "fake gh: unexpected call: $*" >&2
+exit 1
+EOF
+  chmod +x "$bin/gh"
+  PATH="$bin:$PATH"
 }
 
 commit_file() { # $1 = file, $2 = message
@@ -260,6 +281,23 @@ test_squash_merge_creates_a_single_commit() {
   assert_eq "$(parent_count origin/main)" 2 "single-parent commit"
   assert_eq "$(git rev-list --count origin/main)" 2 "commits on main"
   assert_not_cmd git show-ref --verify refs/heads/feature/sq
+}
+
+# Regression: before a merge, gitpush said "merging locally will mark the pull
+# request as merged". GitHub does that for a merge commit, but a squash creates
+# a new commit it cannot link to the PR, so the PR stays open.
+test_pr_hint_does_not_claim_a_squash_merges_the_pr() {
+  new_repo
+  use_fake_github
+  git switch -qc feature/pr
+  commit_file pr.txt "add pr"
+  git push -q -u origin feature/pr
+  # continue · (clean tree, PR already open) · squash · message · no tag · keep
+  gitpush "1\n2\nfeat: squashed\nn\nn\n"
+  assert_eq "$STATUS" 0 "exit code"
+  assert_contains "Pull request already open: https://github.com/demo/webapp/pull/1"
+  assert_not_contains "will mark the pull request as merged"
+  assert_contains "a squash leaves it open"
 }
 
 test_release_tag_suggests_next_semver() {
