@@ -6,7 +6,7 @@
 Branch → commit → push → pull request → merge → tag → cleanup.
 
 [![CI](https://github.com/j-ned/gitpush-auto/actions/workflows/ci.yml/badge.svg)](https://github.com/j-ned/gitpush-auto/actions/workflows/ci.yml)
-![Version](https://img.shields.io/badge/version-3.0.1-8bd17c)
+![Version](https://img.shields.io/badge/version-3.0.2-8bd17c)
 ![Bash 3.2+](https://img.shields.io/badge/bash-3.2%2B-61afef)
 ![macOS · Linux · WSL](https://img.shields.io/badge/macOS%20·%20Linux%20·%20WSL-supported-c678dd)
 [![License: MIT](https://img.shields.io/badge/license-MIT-f0c674)](LICENSE)
