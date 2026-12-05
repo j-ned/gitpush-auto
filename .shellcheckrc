@@ -1,0 +1,2 @@
+# Messages use typographic apostrophes (’) on purpose: they are text, not quotes.
+disable=SC1112
