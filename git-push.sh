@@ -8,7 +8,7 @@
 
 set -euo pipefail
 
-VERSION="3.0.1"
+VERSION="3.0.2"
 BRANCH_TYPES="feature fix hotfix refactor perf docs test chore release"
 
 # ---------- settings (flags > environment > defaults) ----------
